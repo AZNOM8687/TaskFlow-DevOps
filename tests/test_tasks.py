@@ -1,16 +1,8 @@
-import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app, reset_db
+from app.main import app
 
 client = TestClient(app)
-
-
-@pytest.fixture(autouse=True)
-def limpa_banco():
-    reset_db()
-    yield
-    reset_db()
 
 
 def test_lista_comeca_vazia():

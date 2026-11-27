@@ -35,12 +35,23 @@ def reset_db() -> None:
 
 
 @app.get("/tasks", response_model=list[Task])
-def list_tasks() -> list[Task]:
-    return list(_tasks.values())
+async def list_tasks(done: bool | None = None) -> list[Task]:
+    tasks = list(_tasks.values())
+    if done is None:
+        return tasks
+    return [task for task in tasks if task.done == done]
+
+
+@app.get("/tasks/{task_id}", response_model=Task)
+async def get_task(task_id: int) -> Task:
+    task = _tasks.get(task_id)
+    if task is None:
+        raise HTTPException(status_code=404, detail="Tarefa não encontrada")
+    return task
 
 
 @app.post("/tasks", response_model=Task, status_code=status.HTTP_201_CREATED)
-def create_task(payload: TaskIn) -> Task:
+async def create_task(payload: TaskIn) -> Task:
     global _next_id
     task = Task(id=_next_id, **payload.model_dump())
     _tasks[task.id] = task
@@ -49,7 +60,7 @@ def create_task(payload: TaskIn) -> Task:
 
 
 @app.put("/tasks/{task_id}", response_model=Task)
-def update_task(task_id: int, payload: TaskIn) -> Task:
+async def update_task(task_id: int, payload: TaskIn) -> Task:
     if task_id not in _tasks:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
     task = Task(id=task_id, **payload.model_dump())
@@ -58,7 +69,7 @@ def update_task(task_id: int, payload: TaskIn) -> Task:
 
 
 @app.delete("/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_task(task_id: int) -> Response:
+async def delete_task(task_id: int) -> Response:
     if _tasks.pop(task_id, None) is None:
         raise HTTPException(status_code=404, detail="Tarefa não encontrada")
     return Response(status_code=status.HTTP_204_NO_CONTENT)
