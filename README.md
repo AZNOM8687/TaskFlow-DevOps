@@ -1,61 +1,66 @@
-# TaskFlow
+# TaskFlow DevOps
 
-API REST de tarefas em Python (FastAPI). Projeto-base da disciplina **DevOps Tools** (ADS · UNIPAR · 2026).
+[![CI](https://github.com/AZNOM8687/TaskFlow-DevOps/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AZNOM8687/TaskFlow-DevOps/actions/workflows/ci.yml)
 
-> Este repositório começa **sem nenhuma automação**. A cada semana, sua dupla adiciona uma camada DevOps:
-> versionamento → colaboração → CI → containers e deploy → infraestrutura como código → monitoramento.
+API REST de tarefas em Python com FastAPI. Projeto da disciplina DevOps Tools do curso de Análise e Desenvolvimento de Sistemas da UNIPAR.
 
 ## Endpoints
 
-| Método | Rota | O que faz |
+| Método | Rota | Comportamento |
 | --- | --- | --- |
-| GET | `/tasks` | Lista todas as tarefas |
-| POST | `/tasks` | Cria uma tarefa (`{"title": "...", "done": false}`) |
-| PUT | `/tasks/{id}` | Atualiza uma tarefa |
-| DELETE | `/tasks/{id}` | Remove uma tarefa |
+| GET | `/tasks` | Lista todas as tarefas. |
+| GET | `/tasks?done=true` | Filtra tarefas concluídas. Use `done=false` para listar as pendentes. |
+| GET | `/tasks/{id}` | Busca a tarefa pelo ID. Retorna 404 se ela não existir. |
+| POST | `/tasks` | Cria uma tarefa e retorna 201. |
+| PUT | `/tasks/{id}` | Atualiza uma tarefa existente. |
+| DELETE | `/tasks/{id}` | Exclui uma tarefa e retorna 204. |
 
-Os dados ficam em memória: reiniciou a API, as tarefas somem.
+Exemplo de corpo para POST ou PUT.
 
-## Como rodar
+```json
+{"title": "Estudar integração contínua", "done": false}
+```
 
-Requisito: Python 3.12 ou mais recente.
+O título deve ter entre 1 e 120 caracteres. O campo `done` é opcional e assume `false`. Os dados ficam na memória de um único processo e são descartados quando a aplicação reinicia.
+
+## Executar localmente
+
+Requer Python 3.12.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+No Linux ou macOS, crie o ambiente com `python3.12 -m venv .venv` e use `.venv/bin/python` nos dois últimos comandos. Abra [a documentação interativa da API](http://127.0.0.1:8000/docs).
+
+## Integração contínua
+
+O workflow `CI` roda em pushes para a `main` e em PRs destinados a ela. O job `testes` instala as dependências, verifica o código com Ruff e executa os nove testes com cobertura mínima de 70% para `app`.
+
+Com o ambiente virtual ativo, rode as verificações localmente.
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+python -m ruff check .
+python -m pytest --cov=app --cov-report=term-missing --cov-fail-under=70
 ```
 
-Abra <http://127.0.0.1:8000/docs> para testar os endpoints pelo navegador.
+| Critério | GitHub Actions | Jenkins |
+| --- | --- | --- |
+| Configuração | Arquivos YAML em `.github/workflows` | Pipeline definido em um `Jenkinsfile` |
+| Infraestrutura | Runners hospedados pelo GitHub ou próprios | Controlador e agentes administrados pela equipe |
+| Revisão de PR | Checks integrados ao pull request | Integração com GitHub por plugin ou webhook |
+| Uso no TaskFlow | Roda lint e testes no mesmo ambiente em cada PR | Poderia executar os mesmos comandos em um agente configurado com Python 3.12 |
 
-## Como testar
+## Atividades
 
-```bash
-pytest
-```
+- [Semana 1 — EntregaJá](docs/pbl-semana1.md)
+- [Semana 2 — PagaFácil](docs/pbl-semana2.md)
+- [Semana 3 — EduTech Saber](docs/pbl-semana3.md)
 
-## Estrutura
-
-```
-app/main.py          # a API
-tests/test_tasks.py  # 3 testes automatizados
-requirements.txt     # dependências com versões fixas
-```
-
----
-
-## Checkpoint 1 (tag `v0.1`): o que sua dupla deve fazer
-
-- [ ] Fazer **fork** deste repositório e adicionar o colega como *collaborator*
-- [ ] Criar um `.gitignore` para Python (inclua `.venv/` e `__pycache__/`)
-- [ ] Fazer **pelo menos 5 commits** no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/), dos dois integrantes
-- [ ] Substituir a seção "Integrantes" abaixo e completar este README
-- [ ] Adicionar o print do `git log --graph --oneline` do laboratório
-- [ ] Criar `docs/pbl-semana1.md` com a situação-problema EntregaJá
-- [ ] Criar a tag: `git tag v0.1` e `git push --tags`
+O histórico pode ser consultado com `git log --graph --oneline --all`.
 
 ## Integrantes
 
-- Nome 1 (@usuario-github)
-- Nome 2 (@usuario-github)
+- [@AZNOM8687](https://github.com/AZNOM8687)
