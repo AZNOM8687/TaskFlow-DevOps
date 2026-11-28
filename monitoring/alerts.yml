@@ -1,0 +1,19 @@
+groups:
+  - name: taskflow
+    rules:
+      - alert: TaskFlowIndisponivel
+        expr: up{job="taskflow"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Prometheus não consegue coletar métricas da API."
+      - alert: TaskFlowErrosHTTP
+        expr: |
+          sum(rate(taskflow_http_requests_total{job="taskflow",status=~"5.."}[5m]))
+          / sum(rate(taskflow_http_requests_total{job="taskflow"}[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Mais de 5% das requisições retornaram HTTP 5xx."

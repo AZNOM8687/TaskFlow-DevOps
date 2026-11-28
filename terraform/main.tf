@@ -23,7 +23,7 @@ variable "kube_context" {
 variable "image" {
   type        = string
   description = "Imagem versionada do TaskFlow."
-  default     = "ghcr.io/aznom8687/taskflow-devops:v0.5"
+  default     = "ghcr.io/aznom8687/taskflow-devops:v0.6"
 }
 
 provider "kubernetes" {

@@ -7,11 +7,14 @@ Isso é proposital nesta fase; o foco da disciplina é a automação em volta do
 from fastapi import FastAPI, HTTPException, Response, status
 from pydantic import BaseModel, Field
 
+from app.monitoring import configure_monitoring
+
 app = FastAPI(
     title="TaskFlow",
     description="API de tarefas usada no projeto evolutivo de DevOps Tools (ADS/UNIPAR).",
-    version="0.1.0",
+    version="0.6.0",
 )
+configure_monitoring(app)
 
 
 class TaskIn(BaseModel):

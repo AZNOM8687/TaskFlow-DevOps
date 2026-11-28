@@ -3,9 +3,7 @@ kind: Deployment
 metadata:
   name: taskflow
 spec:
-  replicas: 1
-  strategy:
-    type: Recreate
+  replicas: 3
   selector:
     matchLabels:
       app: taskflow
@@ -16,17 +14,17 @@ spec:
     spec:
       containers:
         - name: api
-          image: ghcr.io/aznom8687/taskflow-devops:v0.4
+          image: ghcr.io/aznom8687/taskflow-devops:v0.6
           ports:
             - name: http
               containerPort: 8000
           readinessProbe:
             httpGet:
-              path: /tasks
+              path: /healthz
               port: http
           livenessProbe:
             httpGet:
-              path: /tasks
+              path: /healthz
               port: http
           resources:
             requests:
@@ -37,6 +35,7 @@ spec:
               memory: 256Mi
           securityContext:
             runAsNonRoot: true
+            runAsUser: 10001
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
